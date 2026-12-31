@@ -228,6 +228,11 @@
     </select>
     <label for="selTz">Timezone</label>
     <select id="selTz"></select>
+    <label for="selClockFormat">Clock format</label>
+    <select id="selClockFormat">
+      <option value="1">12-hour (AM/PM)</option>
+      <option value="0">24-hour</option>
+    </select>
     <label for="inName">Device name (header label &amp; hostname)</label>
     <input id="inName" maxlength="32" autocomplete="off">
     <div class="row2">
@@ -442,7 +447,7 @@ function fmtUptime(s) {
 
 /* ── state polling & render ── */
 let dirty = false;   // a settings field the user is editing shouldn't be clobbered
-['selBright', 'selPoll', 'selTz', 'inName', 'selMode', 'selDwell'].forEach(id =>
+['selBright', 'selPoll', 'selTz', 'selClockFormat', 'inName', 'selMode', 'selDwell'].forEach(id =>
   $(id).addEventListener('input', () => dirty = true));
 document.querySelectorAll('#scrChecks input, #mdlChecks input').forEach(cb =>
   cb.addEventListener('input', () => dirty = true));
@@ -506,6 +511,7 @@ function render(s) {
     $('selBright').value = c.brightness;
     $('selPoll').value = c.poll_sec;
     $('selTz').value = c.tz_min;
+    $('selClockFormat').value = c.clock_12h ?? 1;
     $('inName').value = c.dev_name || '';
     $('selMode').value = c.ui_mode ?? 0;
     $('selDwell').value = c.dwell_s ?? 10;
@@ -615,6 +621,7 @@ $('btnSettings').onclick = () => {
     brightness: +$('selBright').value,
     poll_sec: +$('selPoll').value,
     tz_min: +$('selTz').value,
+    clock_12h: +$('selClockFormat').value,
     dev_name: $('inName').value.trim(),
   };
   api('/api/settings', body).then(r => {

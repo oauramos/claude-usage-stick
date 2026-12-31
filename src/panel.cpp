@@ -254,6 +254,7 @@ static void handleState() {
     c["tz_min"]     = g_settings.tzMin;
     c["dev_name"]   = g_settings.devName;
     c["flip"]       = g_settings.flip;
+    c["clock_12h"]  = g_settings.clock12h;
     c["ui_mode"]    = g_settings.uiMode;
     c["dwell_s"]    = g_settings.dwellS;
     c["scr_mask"]   = g_settings.scrMask;
@@ -291,6 +292,12 @@ static void handleSettings() {
         settingsApplyTZ(g_settings.tzMin);
         settingsPutInt("tz_min", g_settings.tzMin);
         applied["tz_min"] = g_settings.tzMin;
+    }
+    if (body["clock_12h"].is<int>()) {
+        g_settings.clock12h = body["clock_12h"].as<int>() ? 1 : 0;
+        settingsPutU8("clock_12h", g_settings.clock12h);
+        applied["clock_12h"] = g_settings.clock12h;
+        s_actions |= PANEL_ACT_REDRAW;
     }
     if (body["dev_name"].is<const char*>()) {
         strlcpy(g_settings.devName, body["dev_name"] | "", sizeof(g_settings.devName));
