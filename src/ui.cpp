@@ -1,4 +1,5 @@
 #include "ui.h"
+#include "app_state.h"
 #include "config.h"
 #include "hal.h"
 #include "pace.h"
@@ -929,7 +930,7 @@ void uiClockScreen(const UsageData& data, unsigned long lastFetchMs, int rssi) {
     drawScreenHeader(g, lastFetchMs, rssi);
 
     time_t now = time(nullptr);
-    char hhmm[6] = "--:--";
+    char hhmm[9] = "--:--";
     char dateLine[16] = "";
     if (now > 1700000000) {
         struct tm t;
@@ -937,7 +938,14 @@ void uiClockScreen(const UsageData& data, unsigned long lastFetchMs, int rssi) {
         static const char* WD[7] = {"SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"};
         static const char* MO[12] = {"JAN", "FEB", "MAR", "APR", "MAY", "JUN",
                                      "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"};
-        snprintf(hhmm, sizeof(hhmm), "%02d:%02d", t.tm_hour, t.tm_min);
+        if (g_settings.clock12h) {
+            int hour12 = t.tm_hour % 12;
+            if (hour12 == 0) hour12 = 12;
+            snprintf(hhmm, sizeof(hhmm), "%02d:%02d %s", hour12, t.tm_min,
+                     t.tm_hour < 12 ? "AM" : "PM");
+        } else {
+            snprintf(hhmm, sizeof(hhmm), "%02d:%02d", t.tm_hour, t.tm_min);
+        }
         snprintf(dateLine, sizeof(dateLine), "%s %s %d", WD[t.tm_wday], MO[t.tm_mon], t.tm_mday);
     } else {
         strlcpy(dateLine, "no time sync", sizeof(dateLine));
@@ -949,8 +957,8 @@ void uiClockScreen(const UsageData& data, unsigned long lastFetchMs, int rssi) {
     const int tSz = 4, tY = 38, dY = 82, barY = 116, barW = 56, bar1X = 8, bar2X = 124;
 #endif
     g.setTextColor(C_TEXT, C_BG);
-    g.setTextSize(tSz);   // 5 glyphs of 6*tSz px
-    g.setCursor((SCREEN_W - 5 * 6 * tSz) / 2 + 2, tY);
+    g.setTextSize(tSz);
+    g.setCursor((SCREEN_W - (int)strlen(hhmm) * 6 * tSz) / 2 + 2, tY);
     g.print(hhmm);
 
     g.setTextSize(2);
